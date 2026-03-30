@@ -23,13 +23,12 @@ Publiczny index polskich sklepów internetowych z metacharakterystyką:
 
 ```
 index/
-├── scanner/           ← kod scannera (zbiera i skanuje sklepy)
-├── export/            ← eksport z Turso (JSON + Markdown)
-│   ├── shops/         ← plik per sklep (LLM-friendly)
-│   └── index.json     ← lista wszystkich sklepów (structured)
-├── .github/workflows/ ← GitHub Actions (cron scan + export)
+├── registry.jsonl     ← otwarty rejestr (1 linia = 1 sklep)
 └── README.md
 ```
+
+Scanner: `github.com/otwarty-sklep/scanner`
+Silnik sklepu: `github.com/otwarty-sklep/engine`
 
 ## Baza danych
 
