@@ -1,0 +1,38 @@
+name: Scan & Sync
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'  # co niedzielę o 3:00 UTC
+  workflow_dispatch:       # ręczne odpalenie
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Turso CLI
+        run: curl -sSfL https://get.tur.so/install.sh | bash
+
+      - name: Verify pending shops
+        env:
+          TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+        run: bash scanner/pipeline.sh verify 200
+
+      - name: Scan active shops
+        env:
+          TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+        run: bash scanner/pipeline.sh scan 100
+
+      - name: Sync to registry.jsonl
+        env:
+          TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+        run: bash scanner/pipeline.sh sync
+
+      - name: Commit changes
+        run: |
+          git config user.name "otwarty-sklep-bot"
+          git config user.email "bot@otwarty-sklep.pl"
+          git add registry.jsonl
+          git diff --staged --quiet || git commit -m "scan: $(date +%Y-%m-%d)"
+          git push
